@@ -1,0 +1,75 @@
+{
+  "name": "Biblioteka 🎮 Lulka & Miszki",
+  "short_name": "Biblioteka 🎮",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#07080f",
+  "theme_color": "#07080f",
+  "lang": "pl",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "scope": "./",
+  "description": "Domowa biblioteka gier na PS5 i Switch 2: co dziś gramy, półka, serie, przewodniki i czat o grach.",
+  "shortcuts": [
+    {
+      "name": "Losuj, w co zagrać",
+      "short_name": "Losuj",
+      "url": "./#losuj",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Półka z grami",
+      "short_name": "Półka",
+      "url": "./#polka",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Szlaki (przewodniki)",
+      "short_name": "Szlaki",
+      "url": "./#przew",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
