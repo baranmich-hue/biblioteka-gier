@@ -647,14 +647,13 @@
     dat.appendChild(h("p", { class: "muted", text: "Statusy, postępy i ustawienia są zapisane w tej apce, na tym urządzeniu" + (idbErr ? " (uwaga: baza przeglądarki nie działa – " + idbErr + "; zapis idzie do pamięci strony, zrób kopię zapasową)" : "") + ". Na drugie urządzenie przenosisz je kopią zapasową (wyżej)." + (persisted === true ? " Przeglądarka obiecała nie kasować tych danych przy porządkach." : persisted === false ? " Zainstaluj apkę na ekranie i rób kopie: przeglądarka może skasować dane strony, gdy brakuje jej miejsca." : "") }));
     dat.appendChild(h("p", { class: "muted", id: "sa-ver", text: "Wersja " + (APP_VER || "?") + " · " + swLine() }));
     dat.appendChild(h("div", { class: "acts" }, [h("button", { type: "button", class: "btn", id: "sa-upd-check", onclick: checkUpdate }, ["Sprawdź aktualizację"])]));
+    dat.appendChild(h("p", { class: "muted", id: "sa-claude-note", text: "Ta apka ma własną bazę na tym urządzeniu. Zakupy z paragonów, zmiany PS Plus i to, co zaznaczysz w Bibliotece w Claude, tutaj nie trafiają." }));
+    dat.appendChild(h("div", { class: "acts" }, [h("a", { class: "btn", id: "sa-claude-go", href: CLAUDE_URL, target: "_blank", rel: "noopener", text: "Otwórz Bibliotekę w Claude" })]));
     body.appendChild(dat);
   }
   function toastSa(t) { var old = document.getElementById("sa-toast"); if (old) old.remove(); var b = h("div", { class: "sa-upd", id: "sa-toast", text: t }); document.body.appendChild(b); setTimeout(function () { b.remove(); }, 2500); }
   var css = document.createElement("style");
   css.textContent = ".sa-upd{position:fixed;left:50%;bottom:calc(var(--nav-h,74px) + 14px + env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:60;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:var(--surface,#10121c);color:var(--ink,#fff);border:1px solid var(--line,#20243a);box-shadow:0 14px 32px -12px rgba(0,0,0,.5);font-weight:600;max-width:calc(100vw - 24px)}@media(min-width:760px){.sa-upd{bottom:18px}}.sa-body{display:grid;gap:14px;padding:4px 0 6px}.sa-sec{display:grid;gap:8px;background:var(--surface,#10121c);border:1px solid var(--line,#20243a);border-radius:14px;padding:12px}.sa-sec p{margin:0}.sa-row{display:flex;gap:8px}.sa-row input{flex:1;min-width:0;border:1px solid var(--line,#20243a);background:var(--surface-2,#171a28);color:var(--ink,#fff);border-radius:10px;padding:9px 10px;font-size:1rem;min-height:44px}.sa-grid{display:grid;gap:8px}.sa-lab{display:grid;gap:4px;font-size:.82rem;color:var(--muted,#9aa0bb);font-weight:700}.sa-lab select{border:1px solid var(--line,#20243a);background:var(--surface-2,#171a28);color:var(--ink,#fff);border-radius:10px;padding:8px 10px;font-size:.95rem;min-height:44px;width:100%}.sa-chk{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;min-height:44px}.sa-chk input{width:20px;height:20px;margin:2px 0 0;flex:none}";
-  css.textContent += ".sa-sign{position:fixed;inset:0;z-index:300;background:rgba(7,8,15,.96);color:#f2f3f7;display:grid;place-items:center;overflow:auto;padding:calc(20px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}" +
-    ".sa-sign-in{max-width:420px;display:grid;gap:14px}.sa-sign-in h2{margin:0;font-size:1.45rem;line-height:1.2}.sa-sign-in p{margin:0;line-height:1.45}" +
-    ".sa-sign-in .btn{display:flex;align-items:center;justify-content:center;min-height:50px;text-decoration:none;text-align:center}.sa-sign-n{font-size:.86rem;opacity:.72}";
   document.head.appendChild(css);
   function fixIntro() {
     /* Zdanie we wstępie mówi o Claude wybierającym typy; poza Claude działa to dopiero z kluczem API. */
@@ -662,26 +661,10 @@
     var t = li.textContent, a = "Wybiera je raz dziennie Claude (albo apka sama, gdy Claude nie odpowie).";
     if (t.indexOf(a) !== -1) li.textContent = t.replace(a, "W tej apce wybiera je Claude raz dziennie dopiero po wpisaniu klucza API (Moje → Ustawienia apki); bez klucza wybiera apka.");
   }
-  /* v118: tabliczka. Użytkownik wybrał jedną apkę (tę w Claude, z jedną bazą), więc samodzielna wersja przy każdym uruchomieniu mówi wprost,
-     że jej dane są osobne i nieaktualne, i odsyła do Claude. Niczego nie kasuje: „Zostań w tej wersji” zamyka tabliczkę do następnego uruchomienia
-     (znacznik w sessionStorage, więc odświeżenie strony w tej samej sesji jej nie przywraca). */
-  var CLAUDE_URL = "https://claude.ai/artifact/GcbJsb1cFnsLfDzSJjmwHb", SIGN_KEY = "cdg-sa-sign-x";
-  function showSign() {
-    var off = false; try { off = sessionStorage.getItem(SIGN_KEY) === "1"; } catch (e) { off = false; }
-    if (off || document.getElementById("sa-sign")) return;
-    var box = h("div", { id: "sa-sign", class: "sa-sign", role: "dialog", "aria-modal": "true", "aria-labelledby": "sa-sign-h" }, [
-      h("div", { class: "sa-sign-in" }, [
-        h("h2", { id: "sa-sign-h", text: "Ta wersja ma stare dane" }),
-        h("p", { text: "Biblioteka działa teraz w Claude. Tam jest jedna baza na wszystkie urządzenia i tam trafiają zakupy, PS Plus i nowe przewodniki." }),
-        h("p", { text: "Ta apka trzyma osobne dane tylko na tym urządzeniu i sama ich nie odświeży." }),
-        h("a", { class: "btn primary", id: "sa-sign-go", href: CLAUDE_URL, target: "_blank", rel: "noopener", text: "Otwórz Bibliotekę w Claude" }),
-        h("button", { type: "button", class: "btn ghost", id: "sa-sign-stay", text: "Zostań w tej wersji", onclick: function () { try { sessionStorage.setItem(SIGN_KEY, "1"); } catch (e) {} box.remove(); } }),
-        h("p", { class: "sa-sign-n", text: "Zaznaczałeś coś tutaj po 20 grudnia? Zrób kopię zapasową w zakładce Moje i daj ją Claude w rozmowie o apce, a wpisy trafią do głównej bazy." })
-      ])]);
-    document.body.appendChild(box);
-    var go = document.getElementById("sa-sign-go"); if (go) go.focus();
-  }
-  function boot() { fixIntro(); renderPanel(); showSign(); }
+  /* v118: adres Biblioteki w Claude (jedna baza). Tabliczka na starcie („Ta wersja ma stare dane”) była tu jeden dzień i zniknęła 25.12.2026,
+     bo po aktualizacji apki wprowadzała w błąd; została spokojna uwaga z przyciskiem w panelu „Ustawienia apki” (renderPanel). */
+  var CLAUDE_URL = "https://claude.ai/artifact/GcbJsb1cFnsLfDzSJjmwHb";
+  function boot() { fixIntro(); renderPanel(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
   /* Widok Moje bywa rysowany później: dokładam panel także, gdy pojawi się jego kontener. */
   var tries = 0, tmr = setInterval(function () { if (document.getElementById("sa-panel") || ++tries > 40) { clearInterval(tmr); return; } renderPanel(); }, 250);
